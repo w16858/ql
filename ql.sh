@@ -49,4 +49,30 @@ echo "[9] 清理缓存"
 apt-get clean 2>/dev/null
 yum clean all 2>/dev/null
 
+
+echo "[10] 清理 OpenVPN 日志与痕迹"
+
+# 1. 常见 OpenVPN 日志文件
+rm -f /var/log/openvpn.log 2>/dev/null
+rm -f /var/log/openvpn/*.log 2>/dev/null
+rm -f /etc/openvpn/*.log 2>/dev/null
+rm -f /var/log/openvpn-status.log 2>/dev/null
+
+# 2. 状态 / 连接记录文件
+rm -f /etc/openvpn/server/*.log 2>/dev/null
+rm -f /etc/openvpn/server/*.status 2>/dev/null
+rm -f /var/run/openvpn/*.log 2>/dev/null
+rm -f /var/run/openvpn/*.pid 2>/dev/null
+
+# 3. IP分配 / 客户端记录
+rm -f /etc/openvpn/ipp.txt 2>/dev/null
+rm -f /etc/openvpn/openvpn-status.log 2>/dev/null
+
+# 4. systemd journal（OpenVPN服务日志）
+journalctl --rotate 2>/dev/null
+journalctl --vacuum-time=1s 2>/dev/null
+
+# 5. 保险：grep 清理残留（只清日志目录）
+find /var/log -type f -name "*openvpn*" -exec truncate -s 0 {} \; 2>/dev/null
+
 echo "== 清理完成 =="
