@@ -1,0 +1,43 @@
+#!/bin/bash
+
+echo "== 开始清理日志 =="
+
+# 1. 清理系统日志
+echo "[1] 清理 /var/log"
+find /var/log -type f -exec truncate -s 0 {} \;
+
+# 2. 清理 journalctl
+echo "[2] 清理 journalctl"
+journalctl --rotate
+journalctl --vacuum-time=1s
+
+# 3. 清理登录记录
+echo "[3] 清理登录记录"
+> /var/log/wtmp
+> /var/log/btmp
+> /var/log/lastlog
+
+# 4. 清理 auth 日志（SSH/IP记录）
+echo "[4] 清理 auth.log / secure"
+> /var/log/auth.log 2>/dev/null
+> /var/log/secure 2>/dev/null
+
+# 5. 清理 bash 历史
+echo "[5] 清理命令历史"
+history -c
+> ~/.bash_history
+
+
+# 8. 清理临时文件
+echo "[8] 清理临时文件"
+rm -rf /tmp/*
+rm -rf /var/tmp/*
+
+# 9. 清理用户缓存
+echo "[9] 清理缓存"
+apt-get clean 2>/dev/null
+yum clean all 2>/dev/null
+
+
+
+echo "== 清理完成 =="
